@@ -1,0 +1,123 @@
+#include <iostream>
+#include <fstream>
+#include <string>
+#include <iomanip>
+
+using namespace std;
+
+const string FILE_NAME = "Bodyweight_log.txt";
+
+
+//Entry point
+void addEntry() {
+    string date;
+    double weight;
+
+    cout << "Enter date (YYYY-MM-DD)";
+    cin >> date;
+
+    cout << "Enter bodyweight (lbs)";
+    cin >> weight;
+
+    ofstream outFile(FILE_NAME, ios::app);
+
+    if (!outFile) {
+        cout << "Error: Could not open file. \n";
+        return;
+    }
+
+    outFile << date << "," << weight << endl;
+    outFile.close();
+    cout << "Entry saved. \n";
+}
+
+// View entries
+void viewEntries () {
+    ifstream inFile(FILE_NAME);
+
+    if(!inFile) {
+        cout << "No entries found... yet.\n";
+        return;
+    }
+
+    string date;
+    double weight;
+    char comma;
+
+    cout << "\n Bodyweight Log \n";
+    cout << left << setw(15) << "Date" << "Weight (lbs) \n";
+
+    while (inFile >> date >> comma >> weight){
+        cout << left << setw(15) << date << weight << endl;
+    }
+
+    inFile.close();
+}
+
+// Calculate the average
+void calculateAverage() {
+    ifstream inFile(FILE_NAME);
+
+    if (!inFile) {
+        cout << "no Entries found... yet.\n";
+        return;
+    }
+
+    string date;
+    double weight;
+    char comma;
+    double total = 0.0;
+    int count = 0;
+
+    while (inFile >> date >> comma >> weight){
+        total += weight;
+        count ++;
+    }
+
+    inFile.close();
+    
+    if (count == 0) {
+        cout << "No entries to average. \n";
+        return;
+    }
+
+    cout << fixed << setprecision(2);
+    cout << "Average Bodyweight: " << (total / count) << "lbs\n";
+
+}
+
+//main
+int main() {
+    int choice;
+
+    do {
+        cout << "\n Bodyweight Tracker\n";
+        cout << "1. Add bodyweight entry\n";
+        cout << "2. View all entries\n";
+        cout << "3. Calculate average bodyweight\n";
+        cout << "4. Exit\n";
+        cout << "Chose an option: ";
+        cin >> choice;
+
+        switch (choice) {
+            case 1:
+                addEntry();
+                break;
+            case 2:
+                viewEntries();
+                break;
+            case 3:
+                calculateAverage();
+                break;
+            case 4:
+                cout << "Goodbye.\n";
+                break;
+            default:
+                cout << "Invalid Choice. Try again \n";
+        }
+
+    } while (choice != 4);
+
+    return 0;
+
+}
